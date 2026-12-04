@@ -1,0 +1,14 @@
+# Supply chain hardening, as in the bazaar repo. Checked in CI by
+# scripts/check-release-age.mjs (pnpm only gates new resolutions).
+
+# Reject versions published less than 7 days ago (minutes)
+minimumReleaseAge: 10080
+# Our own packages install the day they're published
+minimumReleaseAgeExclude:
+  - "@bzr/*"
+
+# Fail if a package's trust level decreased vs its previous release
+trustPolicy: no-downgrade
+
+# Block git-based / tarball dependencies from transitive deps
+blockExoticSubdeps: true
