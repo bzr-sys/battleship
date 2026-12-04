@@ -8,6 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Locked versions at least 7 days old
+        run: node scripts/check-release-age.mjs
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
       - name: Setup Node

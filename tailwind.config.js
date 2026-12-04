@@ -1,4 +1,4 @@
-/* eslint-env node */
+/* global module */
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ["./index.html", "./src/**/*.{vue,js,ts,jsx,tsx}"],
