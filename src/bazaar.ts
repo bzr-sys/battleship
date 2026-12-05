@@ -1,4 +1,4 @@
-import { BazaarApp, type BazaarOptions } from "@bzr/bazaar";
+import { BazaarApp, LoginType, type BazaarOptions } from "@bzr/bazaar";
 
 // e.g., https://battleship.bzr.dev/
 const baseURL = window.location.origin + window.location.pathname;
@@ -17,4 +17,14 @@ if (import.meta.env.DEV) {
   config.bazaarUri = "http://localhost:3377";
 }
 
-export const bzr = new BazaarApp(config);
+// Installed as an app, a login popup opens outside the app's window and can't hand the login back
+class BattleshipBazaar extends BazaarApp {
+  login(options?: Parameters<BazaarApp["login"]>[0]) {
+    const installed =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    return super.login(options ?? { type: installed ? LoginType.REDIRECT : LoginType.POPUP_FALLBACK });
+  }
+}
+
+export const bzr = new BattleshipBazaar(config);
