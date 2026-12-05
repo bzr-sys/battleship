@@ -2,7 +2,7 @@
 
 The classic two-player Battleship game, built as a [Bazaar](https://bzr.dev) example app. There is no app backend and no referee: each player keeps their half of a game in their own Bazaar database and shares it read-only with the opponent. See [Fair play](#fair-play).
 
-**Live app: https://battleship.bzr.dev/**
+**Live app: https://battleship.bzr-apps.dev/**
 
 ## Features
 
@@ -94,6 +94,6 @@ Notes:
 
 ## Deployment
 
-Every push to `main` runs `.github/workflows/build_battleship.yml`. It builds the app with the production Bazaar app ID (`VITE_APP_ID`) and publishes `dist/` to GitHub Pages at https://battleship.bzr.dev/.
+Every push to `main` runs `.github/workflows/build_battleship.yml`. It builds the app with the production Bazaar app ID (`VITE_APP_ID`) and publishes `dist/` to GitHub Pages at https://battleship.bzr-apps.dev/.
 
 The Pages path is set by `base` in `vite.config.ts`. If you deploy somewhere else, change `base`, and register the new URL as a redirect URI for the app in the [Bazaar dashboard](https://cloud.bzr.dev).
