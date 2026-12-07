@@ -1,6 +1,6 @@
 import { BazaarApp, type BazaarOptions } from "@bzr/bazaar";
 
-// e.g., https://battleship.bzr.dev/
+// e.g., https://battleship.bzr-apps.dev/
 const baseURL = window.location.origin + window.location.pathname;
 const appId = import.meta.env.VITE_APP_ID;
 
