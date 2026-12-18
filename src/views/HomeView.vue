@@ -3,11 +3,13 @@ import { computed, onUnmounted, ref } from "vue";
 import { useRouter, useRoute } from "vue-router";
 
 import { useBazaarStore } from "@/stores/bazaar";
+import { usePushStore } from "@/stores/push";
 import type { Engagement } from "@/stores/bazaar";
 import { bzr } from "@/bazaar";
 import { ago, coord, firingOrder, pad2 } from "@/game";
 
 const store = useBazaarStore();
+const push = usePushStore();
 const router = useRouter();
 const route = useRoute();
 
@@ -267,6 +269,19 @@ function hide(id: string) {
           <h1 class="hd m-0 text-[22px] text-sonar-bright">Engagements</h1>
           <span v-if="waitingOnYou" class="text-sonar-amber">{{ waitingOnYou }} awaiting your orders</span>
         </div>
+
+        <div
+          v-if="push.supported && push.enabled === false && !push.dismissed"
+          class="flex flex-col gap-3 border border-sonar-edge p-3.5"
+        >
+          <span>Get notified when you're challenged and when it's your turn, also with Battleship closed.</span>
+          <span v-if="push.error" class="text-sonar-amber" role="alert">{{ push.error }}</span>
+          <span class="flex flex-wrap gap-2">
+            <button class="btn-primary" :disabled="push.busy" @click="push.enable()">Turn on</button>
+            <button class="btn-outline" @click="push.dismiss()">Not now</button>
+          </span>
+        </div>
+        <p v-else-if="push.error" class="m-0 text-sonar-amber" role="alert">{{ push.error }}</p>
 
         <p v-if="!rows.length" class="m-0 py-6 text-sonar-muted">
           No engagements yet. Challenge a player or open an invite link to start one.

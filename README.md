@@ -12,6 +12,7 @@ The classic two-player Battleship game, built as a [Bazaar](https://bzr.dev) exa
 - A shot log, last-shot markers and a damage report show what was hit and sunk
 - Rematches keep a running series score per opponent
 - Games update live for both players, and the lobby shows whose turn it is in every game
+- Notifications when you're challenged and when it's your turn, also with Battleship closed (turn them on per device)
 - Fleets stay hidden, and each client checks the other at the end: a shot stays pending until the target's client answers, and the screen says when a cheat is detected
 
 ## How it uses Bazaar
@@ -25,6 +26,7 @@ The classic two-player Battleship game, built as a [Bazaar](https://bzr.dev) exa
 | Granted permissions     | A grant from the host makes the guest create their half and grant `read` back                     |
 | Contexts                | Each client reads the opponent's half from the opponent's database                                |
 | Subscriptions           | Both players get moves in real time                                                               |
+| Notifications and push  | A challenge (with the grant) and each shot notify the opponent; `public/sw.js` shows them         |
 
 The Bazaar setup is in `src/bazaar.ts`, the game rules in `src/game.ts`, the checks in `src/fairplay.ts`, the data handling in `src/stores/bazaar.ts`, and the screens in `src/views/` and `src/components/`.
 
