@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { useBazaarStore } from "@/stores/bazaar";
+import { usePushStore } from "@/stores/push";
 import { bzr } from "@/bazaar";
 
 const store = useBazaarStore();
+const push = usePushStore();
 </script>
 
 <template>
@@ -18,6 +20,15 @@ const store = useBazaarStore();
             <span class="text-sonar-dim">OPERATOR</span> {{ store.user.name }}
             <span class="text-sonar-dim">@{{ store.user.handle }}</span>
           </span>
+          <button
+            v-if="push.supported && push.enabled !== null"
+            class="btn-outline min-h-[36px]"
+            :disabled="push.busy"
+            :title="push.enabled ? 'Turn off notifications' : 'Turn on notifications'"
+            @click="push.enabled ? push.disable() : push.enable()"
+          >
+            {{ push.enabled ? "Notify off" : "Notify on" }}
+          </button>
           <button class="btn-outline min-h-[36px]" @click="bzr.logOut()">Log out</button>
         </template>
         <button v-else class="btn-primary min-h-[36px]" @click="bzr.login()">Sign up or Log in</button>

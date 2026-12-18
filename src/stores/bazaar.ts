@@ -6,6 +6,7 @@ import type { Half, Secret, SecretRound } from "@/types/index";
 import { loggedShotResult, perspective, roundOf, roundOver, shotsDue } from "@/game";
 import type { Perspective, Phase } from "@/game";
 import { checkReveal, commitment, mergeCopy, newSalt } from "@/fairplay";
+import { usePushStore } from "@/stores/push";
 
 import { arrayMirrorSubscribeListener, GranteeType, PermissionType } from "@bzr/bazaar";
 import type { DeepPartial, User, GrantedPermission } from "@bzr/bazaar";
@@ -252,6 +253,7 @@ export const useBazaarStore = defineStore("bazaar", () => {
       try {
         user.value = await bzr.social.getUser();
         authenticated.value = true;
+        usePushStore().check().catch(console.error);
 
         await secretsCollection.subscribeAll({}, arrayMirrorSubscribeListener(secrets.value));
         // Only this format: older docs in the collection are ignored.
@@ -300,17 +302,22 @@ export const useBazaarStore = defineStore("bazaar", () => {
     return id;
   }
 
+  const gamePath = (gameId: string) => `${import.meta.env.BASE_URL}#/games/${gameId}`;
+
   async function createGame(userId: string) {
     const gameId = await newHalf(userId);
-    await bzr.permissions.create({
-      collectionName: GAMES_COLLECTION_NAME,
-      granteeType: GranteeType.USER,
-      granteeId: userId,
-      types: [PermissionType.READ],
-      filter: {
-        id: gameId,
+    await bzr.permissions.create(
+      {
+        collectionName: GAMES_COLLECTION_NAME,
+        granteeType: GranteeType.USER,
+        granteeId: userId,
+        types: [PermissionType.READ],
+        filter: {
+          id: gameId,
+        },
       },
-    });
+      { message: `${user.value.name} challenged you to Battleship`, path: gamePath(gameId) },
+    );
     return gameId;
   }
 
@@ -351,6 +358,10 @@ export const useBazaarStore = defineStore("bazaar", () => {
   async function fire(e: Engagement, i: number) {
     const r = e.half.round;
     await writeHalf(e.id, { rounds: { [r]: { shots: [...e.view.myLog, i] } } });
+    // Their client answers the shot, and it's their turn: both need them back
+    bzr.notifications
+      .create({ recipientId: e.opponentId, message: `${user.value.name} fired. Your turn`, path: gamePath(e.id) })
+      .catch((err) => console.log("Could not notify", err));
   }
 
   /** Starts the next game of the series. The opponent's client follows. */
